@@ -1,0 +1,25 @@
+# Les données ne vont JAMAIS dans le dépôt (licences, poids, données de patients même publiques)
+data/
+donnees/
+*.nii
+*.nii.gz
+*.dcm
+*.mha
+*.nrrd
+*.npz
+*.npy
+
+# État local des hooks : journal des décisions des hooks, jetons du PO (jamais versionnés)
+.claude/etat/
+.claude/settings.local.json
+
+# Résultats d'entraînement et suivi MLflow
+mlruns/
+nnUNet_raw/
+nnUNet_preprocessed/
+nnUNet_results/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

@@ -1,0 +1,4 @@
+# Fichiers figés gardés octet pour octet (pas de conversion des fins de ligne), pour que leur empreinte
+# SHA-256 soit la même sous Windows, dans Colab et sur GitHub (même règle qu'en V1).
+# Seuils du contrôle de plausibilité, repris de la V1 sans retouche (D36 V1, D50).
+config/seuils_plausibilite.json -text

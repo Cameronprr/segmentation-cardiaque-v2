@@ -1,0 +1,80 @@
+# Inventaire des idées
+
+Toutes les idées émises depuis le début du projet, avec un statut proposé : rien n'est perdu, et chaque choix est justifié. Statuts : **V2** (dans la prochaine version), **V3** (version suivante), **Plus tard**, **Écarté**.
+
+## Produit et pipeline
+
+| Idée | Statut proposé | Pourquoi |
+| --- | --- | --- |
+| Entrée DICOM, convertie par MONAI en volume lisible par le modèle | V2 | C'est le vrai point de départ d'un examen ; la V1 partait d'un NIfTI déjà préparé |
+| Contrôle d'entrée avant segmentation : examen complet, géométrie, présence de contraste, phase d'injection | V2 | Refuser proprement vaut mieux que segmenter faux ; R6 et R7 existent déjà, il faut les placer avant le modèle |
+| Message « action humaine requise » quand l'examen sort du domaine validé | V2 | C'est la définition claire de ce que le modèle fait, et de ses limites |
+| Garde-fou après segmentation (R0 à R8) | V2, repris tel quel | Déjà figé ; on mesure enfin s'il voit de vrais échecs |
+| Nettoyage des fragments isolés de l'artère pulmonaire | V2 | Faux positif visible sur la figure du cas 1010 |
+| Application avec interface : dépôt du DICOM, statut de chaque contrôle, résultat, alertes | V2 | Rend le produit montrable et fait travailler le design d'expérience |
+| Comparaison à la vérité terrain et à TotalSegmentator dans l'application | V2, en mode démonstration | En usage réel il n'y a pas de vérité ; en démo sur données publiques, c'est la preuve |
+| Carte des écarts et figures par cas | V2 | Montre en un coup d'œil où le modèle se trompe |
+| Mesures dérivées (volumes, masse du VG) avec une tolérance | V2 si temps, sinon V3 | C'est ce qu'un clinicien utilise ; biais de +15 % sur l'OD déjà observé |
+| Visualisation 3D dans 3D Slicer | Plus tard | Utile pour un expert, pas indispensable à la démo |
+| Aiguillage vers le modèle adapté au sous-groupe | V3 | N'a de sens qu'avec plusieurs modèles validés |
+| Brouillon de compte rendu rédigé par l'API Claude | Plus tard | Vitrine agentique, relu par un humain, données publiques seulement |
+| Boucle de correction par l'expert (MONAI Label, nnInteractive) | Plus tard | Demande un annotateur ; licence de nnInteractive non commerciale |
+| Estimation d'incertitude par voxel | Plus tard | Complète le garde-fou, mais ajoute une variable de plus |
+
+## Données et science
+
+| Idée | Statut proposé | Pourquoi |
+| --- | --- | --- |
+| Spécialisé contre généraliste sur cardiopathies congénitales (ImageCHD) | V2, volet science | C'est la thèse de fond ; menée dans le nouveau pipeline, une fois celui-ci qualifié avec le modèle V1 |
+| Examens DICOM publics de thorax (par exemple LIDC-IDRI, licence CC BY 3.0) pour éprouver le contrôle d'entrée | V2 | Pas besoin de vérité pour vérifier qu'un examen non conforme est refusé ; statut du contraste à vérifier examen par examen |
+| Modèle entraîné sur des scanners sans contraste | V3 | Dépend d'un jeu public annoté qu'il reste à trouver |
+| Relancer le pipeline sur un autre jeu en ne changeant que la configuration | V2 | Prouve que le pipeline est réutilisable, pas fait sur mesure pour MM-WHS |
+| Fixer tous les seuils avant le moindre résultat | V2 | Limite principale de la V1 |
+| Analyse de résultats par sous-groupe (contraste, centre, anatomie) | V2 et V3 | Une bonne moyenne peut cacher un sous-groupe raté |
+| Accord sur les volumes, façon Bland-Altman | V3 | Le langage de la validation de méthode de mesure |
+| Variabilité entre annotateurs, façon Gage R&R | Plus tard | Plafond de performance réel ; demande plusieurs annotateurs |
+| Comparaison à un modèle de fondation (NV-Segment-CTMR) | Plus tard | Troisième voie entre « construire » et « acheter » ; licence des poids à vérifier |
+| Grand jeu de scanners coronaires (ImageCAS, 1 000 examens) | Plus tard | Pas de cavités annotées ; utile pour mesurer les fausses alertes à grande échelle |
+| Variante de nnU-Net à encodeur résiduel (ResEnc) | Écarté | Gagner 0,01 de Dice ne changerait aucune décision |
+| Plis 1 à 4 de SegResNet | Écarté | Plateau atteint en V1 (D41) |
+
+## Agents, skills et outillage
+
+| Idée | Statut proposé | Pourquoi |
+| --- | --- | --- |
+| Agent chef de projet en session principale, qui tient le plan et l'état d'avancement | V2 | En V1, le fil était tenu à la main, et il a parfois été perdu |
+| Vérificateur en lecture seule, contrôles dans un ordre fixe, rapport « OK / À corriger » (gabarit nninteractive-agent) | V2 | Formalise le qa-reviewer, qui a été l'agent le plus utile de la V1 |
+| Agent documentaliste (journal, README, rapport) | V2 | La documentation a pris une grande part du temps en V1 |
+| QA réglementaire, cycle en V adapté à l'IA, matrice exigences ↔ tests | V2, version légère | Une matrice simple suffit |
+| Skills DICOM officielles de NVIDIA (contrôle préalable, métadonnées, conversion) | V2 | Signées et évaluées ; 78 réussites sur 81 avec la skill, 0 sans |
+| Skill nnU-Net écrite d'après la documentation officielle (DKFZ), au format des skills NVIDIA | V2 | Pas de skill officielle ; la skill tierce de mdskill contient des erreurs |
+| Gabarit monai-physio pour les fiches d'agents et CLAUDE.md | V2 | Carte du code, invariants, arrêts pour validation, interdits |
+| pm-skills pour le cadrage (dont pm-critic) | V2 | Fait travailler le côté PM avec un outil reconnu |
+| Hooks : règles automatiques qui bloquent une action interdite (commit sans validation, lecture du test) | V2 | Le mode auto s'est réactivé plusieurs fois en V1 ; une règle écrite ne suffit pas |
+| Colab piloté par MCP | V2, après un essai court | Supprime le copier-coller ; serveur encore récent |
+| Serveur MCP du pipeline (segmenter, contrôler, résumer) | V2 | La pièce maîtresse « IA agentique en santé » : l'agent orchestre, le modèle validé calcule |
+| Mesurer l'apport des agents (corrections demandées, temps) contre la V1 | V2 | Transforme « les agents aident » en résultat chiffré |
+| Agents à l'intérieur du produit, qui segmentent ou corrigent | Écarté | Le pipeline final reste déterministe : plus simple à valider et à défendre |
+| Holoscan, poids VISTA3D | Écarté | Temps réel hors sujet ; licences non commerciales |
+
+## Retours d'expérience de la V1 sur la méthode
+
+| Ce qui a coûté en V1 | Ce qu'on change en V2 |
+| --- | --- |
+| Relais manuel entre Claude, Claude Code et Colab : messages copiés, sorties recollées | Colab piloté par MCP ; l'humain valide seulement les points de non-retour |
+| Fil perdu entre beaucoup d'échanges et de décisions | Un seul tableau de bord tenu par l'agent chef de projet, et cet inventaire |
+| Mode auto qui se réactive et autorise des actions | Hooks et règles d'autorisation qui bloquent, au lieu de compter sur la vigilance |
+| Seuils fixés après la validation croisée | Seuils et règles figés avant tout résultat |
+| Test « consommé » par une figure prévue après coup (D48) | Figures prévues dans le protocole, avant l'ouverture |
+| Erreurs de raisonnement (300 époques, heure UTC, « 4 modèles »), rattrapées par la relecture | Vérificateur systématique, heures toujours en UTC et Paris |
+| Sessions Colab coupées en plein calcul | Sauvegardes atomiques et reprise automatique, à garder telles quelles |
+| Licence des données vérifiée trop tard pour les figures | Licence vérifiée avant de télécharger un nouveau jeu |
+
+## Communication
+
+| Idée | Statut proposé | Pourquoi |
+| --- | --- | --- |
+| Série de posts LinkedIn sur l'IA agentique appliquée à l'imagerie | À la fin de la V2 | Un résultat clair et une démo montrable |
+| Démo publique (par exemple un Space Hugging Face) | V2 | Rend le produit tangible ; seulement des images dont la licence le permet |
+| Vitrine et README d'une page | Fait en V1, à mettre à jour | Déjà en ligne |
+| Statistique NVIDIA sur les skills, citée comme donnée externe | V2 | Motive la V2 sans prétendre l'avoir mesurée soi-même |

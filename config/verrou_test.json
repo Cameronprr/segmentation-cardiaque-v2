@@ -1,0 +1,6 @@
+{
+  "_explication": "Lu par le hook verrou du test (.claude/hooks/verrou_test.py). 'motifs_chemins' : textes qui désignent une vérité de test, cherchés sans tenir compte des majuscules dans les chemins lus, les commandes et le code envoyé à un outil MCP (Colab). 'identifiants_test' : identifiants des patients de test, ajoutés par le PO quand le découpage est figé (porte P5a). 'registre' : fichier d'ouverture du test, écrit par le PO seul à la porte P5b.",
+  "motifs_chemins": ["labelsTs", "verites_test", "verite_test"],
+  "identifiants_test": [],
+  "registre": "registre/ouverture_test.json"
+}

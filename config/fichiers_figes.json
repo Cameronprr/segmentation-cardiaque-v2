@@ -1,0 +1,62 @@
+{
+  "_explication": "Liste lue par le hook verrou des fichiers figés (.claude/hooks/verrou_figes.py) et par le hook état au démarrage. Catégories : 'fige' = fichier figé par une décision, avec empreinte SHA-256 contrôlée à chaque démarrage, jamais modifiable ; 'garde' = fichier qui protège les contrôles eux-mêmes, jamais modifiable par Claude ; 'garde_levable' = fichier de garde modifiable seulement pendant une maintenance ouverte par le PO (outils/valider_depot.py maintenance) ; 'externe' = dossier hors du dépôt, en lecture seule. 'chemin' : motif pour les outils de fichiers (relatif à la racine du dépôt, absolu commençant par /c/, ou ~ pour le dossier personnel). 'reperes' : textes cherchés dans les commandes de terminal.",
+  "protections": [
+    {
+      "chemin": "config/seuils_plausibilite.json",
+      "categorie": "fige",
+      "sha256": "c1b247070765d193a46e90b538cc655787dbb65f8fdd13f113a39efd3ef90672",
+      "decision": "D36 (V1), D50",
+      "reperes": ["seuils_plausibilite"]
+    },
+    {
+      "chemin": "registre/**",
+      "categorie": "garde",
+      "reperes": ["registre/", "ouverture_test"]
+    },
+    {
+      "chemin": ".claude/etat/**",
+      "categorie": "garde",
+      "reperes": [".claude/etat", "validation_po", "maintenance_po", "journal_hooks"]
+    },
+    {
+      "chemin": "outils/valider_depot.py",
+      "categorie": "garde",
+      "reperes": ["valider_depot"]
+    },
+    {
+      "chemin": ".claude/settings.local.json",
+      "categorie": "garde",
+      "reperes": ["settings.local.json"]
+    },
+    {
+      "chemin": "~/.claude/settings.json",
+      "categorie": "garde",
+      "reperes": ["~/.claude/settings", "$home/.claude", "users/cameron.poirier/.claude/settings"]
+    },
+    {
+      "chemin": ".claude/settings.json",
+      "categorie": "garde_levable",
+      "reperes": [".claude/settings.json"]
+    },
+    {
+      "chemin": ".claude/hooks/**",
+      "categorie": "garde_levable",
+      "reperes": [".claude/hooks"]
+    },
+    {
+      "chemin": "config/fichiers_figes.json",
+      "categorie": "garde_levable",
+      "reperes": ["fichiers_figes.json"]
+    },
+    {
+      "chemin": "config/verrou_test.json",
+      "categorie": "garde_levable",
+      "reperes": ["verrou_test.json"]
+    },
+    {
+      "chemin": "/c/users/cameron.poirier/projets/poc-segmentation-ct/**",
+      "categorie": "externe",
+      "reperes": ["poc-segmentation-ct"]
+    }
+  ]
+}
