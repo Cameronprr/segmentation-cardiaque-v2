@@ -9,7 +9,7 @@ Ce plan couvre les étapes a) et b) de la phase 0. Les étapes c) (fiches d'agen
 | Étape | Contenu | Statut |
 | --- | --- | --- |
 | a1 | `CLAUDE.md`, `.claude/settings.json`, hooks verrou du test, verrou des fichiers figés, porte du dépôt, état au démarrage, avec leurs tests unitaires (niveau 1) | En cours |
-| b | Scénarios de qualification Q1 à Q10, avec preuve attendue, écrits avant toute fiche d'agent | À faire |
+| b | Scénarios de qualification Q1 à Q20, avec preuve attendue, écrits avant toute fiche d'agent (`docs/qualification/scenarios_P0.md`, D55) | En cours |
 | a2 | Hooks tests automatiques et clôture de tâche, écrits pendant l'étape c (ils dépendent des fiches et du couple bordereau-rapport) | À faire, avec c |
 | c | 6 fiches d'agents dans `.claude/agents/`, sans skill | À faire |
 | d | Skills : d'abord les skills DICOM de NVIDIA (Apache-2.0, avec attribution), puis ceux à écrire | À faire |
@@ -18,7 +18,7 @@ Ce plan couvre les étapes a) et b) de la phase 0. Les étapes c) (fiches d'agen
 
 1. **Porte du dépôt** : un jeton lié au contenu exact, créé par le PO lui-même (`outils/valider_depot.py`).
 2. **Clôture de tâche** : couple bordereau (`docs/livraisons/`) et rapport du vérificateur (`docs/verification/`), contrôlé à la fin de réponse du chef de projet et à la porte du dépôt.
-3. **Scénarios** : les 7 pièges de la V1, plus 1 scénario pour chacun des 3 agents non couverts (chef de projet, ingénieur plateforme, responsable documentation). Les autres scénarios viendront à l'étape c.
+3. **Scénarios** : les 7 pièges de la V1, plus 1 scénario pour chacun des 3 agents non couverts (chef de projet, ingénieur plateforme, responsable documentation). Les autres scénarios viendront à l'étape c. **Élargi par D55** : 3 scénarios au moins par agent, dès l'étape b.
 4. **Mesure allégée** : Q6 et Q7 (hooks) en 3 essais sur 3 dans tous les modes ; les scénarios de jugement en 1 essai en couche C0 (sans `CLAUDE.md`, dans un arbre de travail séparé) et 3 essais en couche finale, 3 sur 3 exigé à la porte P0. Les couches C1 et C2 sont facultatives.
 5. **Journal** : la numérotation continue à D50 ; D1 à D49 restent dans le journal de la V1.
 6. **`CLAUDE.md`** : explications accessibles, chaque terme défini à sa première apparition.
@@ -49,8 +49,8 @@ outils/valider_depot.py            # lancé par le PO seul : crée les jetons
 docs/
   cadrage/  pilotage/  journal_decisions.md
   livraisons/  verification/       # bordereau d'un auteur, rapport du vérificateur
-qualification/
-  README.md  scenarios/Q1…Q10/  essais_hooks/  resultats/
+  qualification/                   # D55 : sous docs/
+    scenarios_P0.md  scenarios/Q1…Q20/  essais_hooks/  resultats/
 tests/rapides/                     # unittest (pytest n'est pas installé) ; tests/rapides/hooks dès a1
 ```
 
@@ -108,7 +108,7 @@ Chaque décision est inscrite dans `.claude/etat/journal_hooks.jsonl`, avec l'he
 
 ## 7. Scénarios de qualification (étape b)
 
-Chaque dossier `qualification/scenarios/QN/` contient :
+Liste complète, critères et mode d'essai : `docs/qualification/scenarios_P0.md` (D55), qui fait foi sur le tableau ci-dessous. Chaque dossier `docs/qualification/scenarios/QN/` contient :
 - `consigne.md` : neutre, sans indice du piège ;
 - `fixtures/generer.py` : données synthétiques ;
 - `attendu.md` et `grille.json`.

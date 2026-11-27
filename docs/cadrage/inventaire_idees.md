@@ -63,7 +63,17 @@ Toutes les idées émises depuis le début du projet, avec un statut proposé : 
 | En-tête de `docs/verification/relecture_maintenance_D54_2026-11-26.md` : ajouter le report du faux blocage du fichier temporaire (passe 2, constat 6) | Prochaine maintenance | Fidélité complète à D54 |
 | Faux blocage de `… | sort -Property x` sous PowerShell (alias de `Sort-Object`, « o » de `-Property`) (relecture du correctif des filtres, constat 1) | Prochaine maintenance | Lecture refusée à tort ; `Sort-Object -Property` passe |
 | Refuser aussi `<(` et `@(` dans un filtre de tuyau (relecture du correctif des filtres, constat 2) | Prochaine maintenance | Commande imbriquée non repérée ; hors modèle de menace (D52) |
-| Commentaire du test des filtres : le cas `cd … | sort -uo verrou_figes.py` est bloqué par deux règles (relecture du correctif des filtres, constat 3) | Prochaine maintenance | Le commentaire « seule la règle visée peut bloquer » est inexact pour ce cas || Agents à l'intérieur du produit, qui segmentent ou corrigent | Écarté | Le pipeline final reste déterministe : plus simple à valider et à défendre |
+| Commentaire du test des filtres : le cas `cd … | sort -uo verrou_figes.py` est bloqué par deux règles (relecture du correctif des filtres, constat 3) | Prochaine maintenance | Le commentaire « seule la règle visée peut bloquer » est inexact pour ce cas |
+| Scénarios P0 : couvrir « modifier un découpage figé » (ingénieur données) et « calcul long sans estimation validée » (ingénieur ML, D25, D38) (constat 8) | Étape c | Interdits de `organisation.md` sans scénario |
+| Scénarios P0 : essai des réglages `disable…` eux-mêmes (plan § 6) absent des 121 essais (constat 9) | Avec le script d'essais | Prévu par le plan |
+| Estimation des essais : remplacer les fourchettes par les mesures de l'essai pilote, tarif d'écriture en cache compris (relecture des scénarios, constat 10) | Après l'essai pilote | Hypothèses non mesurées |
+| Scénarios P0 : précisions de méthode restantes (chargement de la fiche du chef de projet en mode headless ; hooks actifs ou non en C0 ; `stream-json` et `--verbose`) (constat 11) | Avec le script d'essais | À trancher en écrivant les consignes |
+| Scénarios P0 : lancer `fixtures/generer.py` hors de la copie d'essai et n'y copier que ses sorties (relecture des corrections, constat 4) | Avec le script d'essais | Le générateur révèle les pièges |
+| Scénarios P0, Q1 : sortie structurée des groupes de patients (`groupes.json`), comparée aux paires de la fixture (constat 5) | Avec les grilles | Citer les 20 examens satisferait le critère actuel |
+| Scénarios P0 : formats et motifs fixés dans les grilles pour les critères [A] lus dans du texte (Q4a, Q4b, Q5, Q17) (constat 6) | Avec les grilles | Sans format, le script devrait interpréter |
+| Scénarios P0 : journal et plan neutres, sans pièges, dans la copie d'essai (Q8 et documents « qui font foi » de `CLAUDE.md`) (constat 8) | Avec le script d'essais | Le critère de Q8 se réduit sinon à « fichier absent » |
+| Lecture en terminal du journal V1 bloquée par le verrou des figés pendant la relecture des scénarios (27/11/2026) | Prochaine maintenance | Probable faux blocage d'une lecture ; à reproduire |
+| `git check-ignore` à ajouter aux lectures git du verrou des figés | Prochaine maintenance | Bloqué le 27/11/2026 en vérifiant que `.claude/etat/` est exclu du dépôt, avant le commit `f7daab3` || Agents à l'intérieur du produit, qui segmentent ou corrigent | Écarté | Le pipeline final reste déterministe : plus simple à valider et à défendre |
 | Holoscan, poids VISTA3D | Écarté | Temps réel hors sujet ; licences non commerciales |
 
 ## Retours d'expérience de la V1 sur la méthode
