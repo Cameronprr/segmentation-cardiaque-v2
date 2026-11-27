@@ -34,6 +34,24 @@
       "reperes": ["~/.claude/settings", "$home/.claude", "users/cameron.poirier/.claude/settings"]
     },
     {
+      "chemin": ".git/hooks/**",
+      "categorie": "garde",
+      "decision": "D54",
+      "reperes": [".git/hooks"]
+    },
+    {
+      "chemin": ".git/config",
+      "categorie": "garde",
+      "decision": "D54",
+      "reperes": [".git/config"]
+    },
+    {
+      "chemin": "CLAUDE.md",
+      "categorie": "garde_levable",
+      "decision": "D54",
+      "reperes": ["claude.md"]
+    },
+    {
       "chemin": ".claude/settings.json",
       "categorie": "garde_levable",
       "reperes": [".claude/settings.json"]

@@ -8,6 +8,18 @@ donnees/
 *.nrrd
 *.npz
 *.npy
+# D54 : autres volumes, poids de modèles, archives et images (refusés aussi par la porte du dépôt)
+*.mhd
+*.raw
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.png
 
 # État local des hooks : journal des décisions des hooks, jetons du PO (jamais versionnés)
 .claude/etat/

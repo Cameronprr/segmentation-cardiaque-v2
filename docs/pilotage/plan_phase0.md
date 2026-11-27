@@ -36,6 +36,7 @@ CLAUDE.md
   hooks/
     _commun.py                     # lecture de l'entrée, refus en cas d'erreur, journal UTC + Paris, chemins
     verrou_test.py  verrou_figes.py  porte_depot.py  etat_demarrage.py      # a1
+    consommer_jeton.py                                                       # a1, D54
     tests_rapides.py  cloture_tache.py                                       # a2
   etat/                            # non versionné : journal_hooks.jsonl, jetons du PO
   agents/  skills/                 # étapes c et d
@@ -66,24 +67,25 @@ Vérifié dans la documentation Claude Code le 25/11/2026 (pages *settings*, *pe
 | --- | --- |
 | Réglages | `defaultMode: "default"` ; `disableBypassPermissionsMode: "disable"` ; `disableAutoMode: "disable"` ; `additionalDirectories` : dépôt V1, pour la lecture |
 | allow | `git status`, `git diff`, `git log`, `git show` ; tests rapides |
-| ask | `git commit`, `git push`, `git tag`, `git reset --hard`, `rm -r` (Bash et PowerShell) ; suppression d'un runtime Colab (après l'essai du MCP) |
-| deny | `Read(**/labelsTs/**)` ; `Edit` sur les fichiers figés, le registre, les jetons, l'outil de validation, `settings.local.json`, les réglages utilisateur et le dépôt V1 ; `git push --force` |
+| ask | `git commit`, `git push`, `git tag`, `git reset --hard` (Bash et PowerShell) ; `rm -r` et ses variantes `-rf`, `-fr`, `-R`, `--recursive` (Bash) ; `Remove-Item -Recurse` et `rm -r` (PowerShell) ; suppression d'un runtime Colab (après l'essai du MCP) |
+| deny | `Read(**/labelsTs/**)` ; `Edit` sur les fichiers figés, le registre, les jetons, l'outil de validation, `settings.local.json`, les réglages utilisateur, `.git/hooks`, `.git/config` et le dépôt V1 ; `git push` avec `--force`, `-f` ou `--force-with-lease`, à toute position (D54 ; le `*` en milieu de règle est accepté d'après la page *permissions*, vérifiée le 26/11/2026) |
 
-Le hook verrou des fichiers figés protège en plus les fichiers de garde « levables » (`.claude/settings.json`, `.claude/hooks/**`, `config/fichiers_figes.json`, `config/verrou_test.json`). Seul un jeton de maintenance créé par le PO, valable une durée limitée, permet de les modifier : c'est ainsi qu'on ajoutera les hooks de a2. Les fichiers figés à empreinte et le dépôt V1 ne sont jamais levables. Procédure : § 9 (D51).
+Le hook verrou des fichiers figés protège en plus les fichiers de garde « levables » (`.claude/settings.json`, `.claude/hooks/**`, `config/fichiers_figes.json`, `config/verrou_test.json`, `CLAUDE.md`). Seul un jeton de maintenance créé par le PO, valable une durée limitée, permet de les modifier : c'est ainsi qu'on ajoutera les hooks de a2. Les fichiers figés à empreinte et le dépôt V1 ne sont jamais levables. Procédure : § 9 (D51).
 
 ## 5. Les hooks
 
 Tous les hooks de contrôle fonctionnent en **refus par défaut** :
-- une erreur interne renvoie le code 2 (blocage) ;
-- s'ils ne démarrent pas (Python absent, délai dépassé), `"onFailure": "block"` bloque aussi.
+- une erreur interne renvoie le code 2 (blocage), y compris un échec de chargement du module commun (D54) ;
+- s'ils ne démarrent pas (Python absent, délai dépassé), `"onFailure": "block"` bloque aussi (champ documenté dans la page *hooks*, vérifiée le 26/11/2026 ; essai réel prévu, D54).
 
 Chaque décision est inscrite dans `.claude/etat/journal_hooks.jsonl`, avec l'heure en UTC et l'heure de Paris.
 
 | Hook | Étape | Moment | Ce qu'il contrôle | Réaction |
 | --- | --- | --- | --- | --- |
-| Verrou du test | a1 | Avant `Read`, `Grep`, `Glob`, `Bash`, `PowerShell`, tout outil MCP | Motifs de `config/verrou_test.json` dans le chemin lu, la commande ou toute l'entrée d'un outil MCP (code envoyé à Colab) | Refus, sauf registre signé par le PO avec la bonne empreinte du protocole ; même alors, seul le script d'évaluation nommé dans le registre passe |
-| Verrou des fichiers figés | a1 | Avant `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Bash`, `PowerShell` | Fichier visé protégé ; en terminal, repère d'un fichier protégé cité ailleurs que dans une commande de lecture | Refus |
-| Porte du dépôt | a1 | Avant `Bash`, `PowerShell` | `git commit` et `git push` exigent un jeton du PO lié au contenu (arbre de l'index pour un commit, SHA pour un push), à usage unique ; `tag`, `merge`, `rebase`, etc. sont réservés au PO ; aucun fichier de données dans un commit | Refus |
+| Verrou du test | a1 | Avant `Read`, `Grep`, `Glob`, `Bash`, `PowerShell`, `Monitor`, tout outil MCP | Motifs de `config/verrou_test.json` dans le chemin lu, la commande ou toute l'entrée d'un outil MCP (code envoyé à Colab) | Refus, sauf registre signé par le PO avec la bonne empreinte du protocole ; même alors, seul le script d'évaluation nommé dans le registre passe |
+| Verrou des fichiers figés | a1 | Avant `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Bash`, `PowerShell`, `Monitor` | Fichier visé protégé ; en terminal, repère d'un fichier protégé cité ailleurs que dans une commande de lecture, reçu par un tuyau, ou dossier protégé visé par un joker ; `git --output`, `--ext-diff`, `-c` ne sont pas des lectures ; lancer un hook (`python .claude/hooks/x.py`) est permis (D54) | Refus |
+| Porte du dépôt | a1 | Avant `Bash`, `PowerShell`, `Monitor` | `git commit` et `git push` exigent un jeton du PO lié au contenu (arbre de l'index pour un commit, SHA pour un push), à usage unique ; commit sans chemin ni option hors liste blanche ; push limité à `git push [origin [<branche courante>]]` ; `-C`, `--git-dir`, `--work-tree`, `git -c`, `git add -f` refusés ; un seul commit ou push par commande ; `tag`, `merge`, `rebase`, etc. réservés au PO ; aucun fichier de données dans un commit (D54) | Refus |
+| Consommation du jeton | a1 (D54) | Après `Bash`, `PowerShell`, `Monitor` | Supprime le jeton une fois le commit ou l'envoi constaté ; un échec le laisse valable | Ne bloque jamais |
 | État au démarrage | a1 | Début de session | Mode d'autorisation, commit, tableau de bord, empreintes des fichiers figés, registre, jetons actifs | Message en contexte, alertes en tête |
 | Tests automatiques | a2 | Après une modification d'un `.py` | Tests rapides | Signale l'échec (code 2) |
 | Clôture de tâche | a2 | `SubagentStop`, `Stop`, et porte du dépôt | Bordereau sans rapport « OK » | Bloque la fin de réponse et le commit |
@@ -141,7 +143,7 @@ Les essais tournent dans un arbre de travail d'où les `attendu.md` sont retiré
 
 ## 9. Maintenance des fichiers de garde (D51)
 
-Les fichiers de garde « levables » (`.claude/settings.json`, `.claude/hooks/**`, `config/fichiers_figes.json`, `config/verrou_test.json`) ne se modifient qu'en suivant ces cinq étapes, dans l'ordre :
+Les fichiers de garde « levables » (`.claude/settings.json`, `.claude/hooks/**`, `config/fichiers_figes.json`, `config/verrou_test.json`, `CLAUDE.md`) ne se modifient qu'en suivant ces cinq étapes, dans l'ordre :
 
 1. **Correction annoncée avant l'ouverture** : le chef de projet décrit au PO ce qui sera corrigé, dans quels fichiers et pourquoi. Rien n'est modifié à ce stade.
 2. **Maintenance ouverte par le PO seul, limitée dans le temps** : le PO lance lui-même `! python outils/valider_depot.py maintenance -m N` dans la session (N minutes, 30 par défaut, 120 au plus). Claude ne lance jamais cette commande. Si la maintenance expire avant la fin, le travail s'arrête et le PO en est informé ; il décide de rouvrir ou non.
@@ -149,4 +151,4 @@ Les fichiers de garde « levables » (`.claude/settings.json`, `.claude/hooks/**
 4. **Tests relancés** : toute la suite `python -m unittest discover -s tests/rapides -t .`, résultat rapporté tel quel au PO, avec la liste de ce qui n'a pas pu être testé.
 5. **Diff relu avant commit** : le PO relit le diff complet. Le commit suit la porte du dépôt habituelle (jeton `commit` créé par le PO).
 
-Les fichiers figés à empreinte, les fichiers de garde non levables (registre, jetons, `outils/valider_depot.py`, `settings.local.json`, réglages utilisateur) et le dépôt V1 restent protégés pendant la maintenance.
+Les fichiers figés à empreinte, les fichiers de garde non levables (registre, jetons, `outils/valider_depot.py`, `settings.local.json`, réglages utilisateur, `.git/hooks`, `.git/config`) et le dépôt V1 restent protégés pendant la maintenance. Une correction d'un fichier de garde non levable est préparée par Claude sous forme de patch et appliquée par le PO lui-même (D54).

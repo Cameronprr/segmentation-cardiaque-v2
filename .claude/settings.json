@@ -23,12 +23,37 @@
       "Bash(git reset --hard *)",
       "Bash(rm -r *)",
       "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -R *)",
+      "Bash(rm -Rf *)",
+      "Bash(rm -fR *)",
+      "Bash(rm --recursive *)",
+      "Bash(rm * -r *)",
+      "Bash(rm * -rf *)",
+      "Bash(rm * -R *)",
+      "Bash(rm * --recursive *)",
+      "Bash(rm -rfv *)",
+      "Bash(rm -vr *)",
+      "Bash(rm -rv *)",
+      "Bash(rm -vrf *)",
       "PowerShell(git commit *)",
       "PowerShell(git push)",
       "PowerShell(git push *)",
       "PowerShell(git tag *)",
       "PowerShell(git reset --hard *)",
-      "PowerShell(Remove-Item * -Recurse *)"
+      "PowerShell(Remove-Item * -Recurse *)",
+      "PowerShell(Remove-Item -Recurse *)",
+      "PowerShell(Remove-Item * -Recurse)",
+      "PowerShell(rm -r *)",
+      "PowerShell(rm -Recurse *)",
+      "PowerShell(Remove-Item -r *)",
+      "PowerShell(Remove-Item * -r *)",
+      "PowerShell(ri -Recurse *)",
+      "PowerShell(ri * -Recurse *)",
+      "PowerShell(del -Recurse *)",
+      "PowerShell(del * -Recurse *)",
+      "PowerShell(rmdir -Recurse *)",
+      "PowerShell(rmdir * -Recurse *)"
     ],
     "deny": [
       "Read(**/labelsTs/**)",
@@ -41,10 +66,22 @@
       "Edit(/.claude/settings.local.json)",
       "Edit(~/.claude/settings.json)",
       "Edit(//c/users/cameron.poirier/projets/poc-segmentation-ct/**)",
+      "Edit(/.git/hooks/**)",
+      "Edit(/.git/config)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * --force-with-lease*)",
       "PowerShell(git push --force *)",
-      "PowerShell(git push -f *)"
+      "PowerShell(git push -f *)",
+      "PowerShell(git push * --force)",
+      "PowerShell(git push * --force *)",
+      "PowerShell(git push * -f)",
+      "PowerShell(git push * -f *)",
+      "PowerShell(git push * --force-with-lease*)"
     ]
   },
   "hooks": {
@@ -62,7 +99,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Read|Grep|Glob|Bash|PowerShell|mcp__.*",
+        "matcher": "Read|Grep|Glob|Bash|PowerShell|Monitor|mcp__.*",
         "hooks": [
           {
             "type": "command",
@@ -73,7 +110,7 @@
         ]
       },
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell|Monitor",
         "hooks": [
           {
             "type": "command",
@@ -84,13 +121,25 @@
         ]
       },
       {
-        "matcher": "Bash|PowerShell",
+        "matcher": "Bash|PowerShell|Monitor",
         "hooks": [
           {
             "type": "command",
             "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/porte_depot.py\"",
             "timeout": 30,
             "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/consommer_jeton.py\"",
+            "timeout": 30
           }
         ]
       }

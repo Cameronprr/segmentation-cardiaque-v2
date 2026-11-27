@@ -78,6 +78,14 @@ class AccesBloques(Base):
         self.assertRegex(ligne["paris"], r"\+0[12]:00$")
 
 
+class Monitor(Base):  # D54, constat 11 : Monitor lance une commande de terminal
+    def test_monitor_bloque(self):
+        self.bloque(appel("Monitor", command=f"tail -f {VERITE_DRIVE}", description="x", timeout_ms=1000))
+
+    def test_monitor_ordinaire(self):
+        self.passe(appel("Monitor", command="tail -f journal.log", description="x", timeout_ms=1000))
+
+
 class AccesLegitimes(Base):
     def test_images_de_test(self):  # lire les images du test n'est pas lire la vérité (phase B en V1)
         self.passe(appel("Read", file_path=IMAGE_DRIVE))

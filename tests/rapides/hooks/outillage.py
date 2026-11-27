@@ -60,6 +60,7 @@ def env_pour(racine):
     # les tests voient ce que Claude voit (défaut trouvé le 25/11 : accents illisibles dans les messages de refus).
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
     env["V2_RACINE"] = str(racine.dossier)
+    env["V2_TESTS"] = "1"  # D54 : sans elle, les hooks ignorent V2_RACINE et contrôlent le vrai dépôt
     return env
 
 

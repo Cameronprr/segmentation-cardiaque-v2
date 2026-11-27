@@ -17,6 +17,7 @@ import os
 import posixpath
 import re
 import sys
+import tempfile
 import traceback
 
 # ---------------------------------------------------------------------------
@@ -43,12 +44,32 @@ forcer_utf8()
 # ---------------------------------------------------------------------------
 
 
+_RACINE_REELLE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+_V2_RACINE_IGNOREE_SIGNALEE = False
+
+
+def _sous_dossier_temporaire(chemin):
+    """Vrai si le chemin est dans le dossier temporaire du système (chemins réels : liens et noms courts résolus)."""
+    tmp = os.path.normcase(os.path.realpath(tempfile.gettempdir()))
+    cible = os.path.normcase(os.path.realpath(chemin))
+    return cible.startswith(tmp + os.sep)
+
+
 def racine():
-    """Racine du dépôt. V2_RACINE sert aux tests unitaires ; sinon, deux dossiers au-dessus de ce fichier."""
+    """Racine du dépôt : deux dossiers au-dessus de ce fichier.
+
+    V2_RACINE (racine temporaire des tests unitaires) n'est acceptée que si V2_TESTS=1 est aussi défini et que le
+    dossier est dans le dossier temporaire du système (D54, constat 12 de la relecture). Sinon elle est ignorée et
+    le fait est noté au journal : une variable oubliée ne doit jamais déplacer les contrôles hors du vrai dépôt."""
+    global _V2_RACINE_IGNOREE_SIGNALEE
     env = os.environ.get("V2_RACINE")
     if env:
-        return os.path.abspath(env)
-    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        if os.environ.get("V2_TESTS") == "1" and _sous_dossier_temporaire(env):
+            return os.path.abspath(env)
+        if not _V2_RACINE_IGNOREE_SIGNALEE:
+            _V2_RACINE_IGNOREE_SIGNALEE = True
+            journaliser("commun", "v2_racine_ignoree", "?", f"V2_RACINE={env} ignorée (hors tests)")
+    return _RACINE_REELLE
 
 
 def charger_json(chemin_relatif):
@@ -165,6 +186,21 @@ def segments_commande(commande):
     """Découpe une commande composée (&&, ||, ;, |, retour à la ligne) en commandes simples."""
     return [s.strip() for s in re.split(r"&&|\|\||[;|\n]", str(commande)) if s.strip()]
 
+
+def tuyaux_commande(commande):
+    """Comme segments_commande, mais garde les tuyaux ensemble : liste de tuyaux, chacun liste de commandes simples.
+    « ls a | xargs rm ; cat b » -> [["ls a", "xargs rm"], ["cat b"]] (D54, constat 2 de la relecture)."""
+    tuyaux = []
+    for bloc in re.split(r"&&|\|\||[;\n]", str(commande)):
+        morceaux = [s.strip() for s in bloc.split("|") if s.strip()]
+        if morceaux:
+            tuyaux.append(morceaux)
+    return tuyaux
+
+
+def jetons_texte(segment):
+    """Mots d'une commande sans interpréter les barres obliques inverses (chemins Windows conservés)."""
+    return [m.strip("\"'") for m in re.findall(r'"[^"]*"|\'[^\']*\'|\S+', str(segment))]
 
 # ---------------------------------------------------------------------------
 # Jetons du Product Owner (créés par outils/valider_depot.py, jamais par Claude)

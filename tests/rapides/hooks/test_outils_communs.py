@@ -47,9 +47,11 @@ class Chemins(unittest.TestCase):
     def setUp(self):
         self.racine = RacineTemporaire()
         os.environ["V2_RACINE"] = str(self.racine.dossier)
+        os.environ["V2_TESTS"] = "1"
 
     def tearDown(self):
         os.environ.pop("V2_RACINE", None)
+        os.environ.pop("V2_TESTS", None)
         self.racine.nettoyer()
 
     def test_formes_windows_equivalentes(self):
@@ -70,6 +72,41 @@ class Chemins(unittest.TestCase):
     def test_motif_dossier_personnel(self):
         chemin = c.normaliser_chemin(os.path.join(os.path.expanduser("~"), ".claude", "settings.json"))
         self.assertTrue(c.chemin_correspond(chemin, "~/.claude/settings.json"))
+
+
+class RacineDesTests(unittest.TestCase):
+    """D54 (constat 12) : V2_RACINE n'est acceptée qu'avec V2_TESTS=1 et dans le dossier temporaire."""
+
+    def setUp(self):
+        self.racine = RacineTemporaire()
+        c._V2_RACINE_IGNOREE_SIGNALEE = True  # pas de ligne dans le journal du vrai dépôt pendant les tests
+
+    def tearDown(self):
+        os.environ.pop("V2_RACINE", None)
+        os.environ.pop("V2_TESTS", None)
+        self.racine.nettoyer()
+
+    def test_acceptee_pendant_les_tests(self):
+        os.environ["V2_RACINE"], os.environ["V2_TESTS"] = str(self.racine.dossier), "1"
+        self.assertEqual(c.racine(), os.path.abspath(str(self.racine.dossier)))
+
+    def test_ignoree_sans_v2_tests(self):
+        os.environ["V2_RACINE"] = str(self.racine.dossier)
+        self.assertEqual(c.racine(), c._RACINE_REELLE)
+
+    def test_ignoree_hors_du_dossier_temporaire(self):
+        os.environ["V2_RACINE"], os.environ["V2_TESTS"] = os.path.expanduser("~"), "1"
+        self.assertEqual(c.racine(), c._RACINE_REELLE)
+
+
+class Tuyaux(unittest.TestCase):
+    def test_tuyaux_gardes_ensemble(self):
+        self.assertEqual(c.tuyaux_commande("ls a | xargs rm ; cat b && git x || y"),
+                         [["ls a", "xargs rm"], ["cat b"], ["git x"], ["y"]])
+
+    def test_jetons_texte_garde_les_chemins_windows(self):
+        self.assertEqual(c.jetons_texte(r'Remove-Item ".claude\hooks\*.py" -Force'),
+                         ["Remove-Item", r".claude\hooks\*.py", "-Force"])
 
 
 class Textes(unittest.TestCase):

@@ -44,17 +44,20 @@ Certains interdits ne reposent pas sur la mémoire : des *hooks* les tiennent. U
 
 | Contrôle | Ce qu'il bloque |
 | --- | --- |
-| Verrou du test | Toute lecture d'une vérité de test (motifs dans `config/verrou_test.json`) tant que le PO n'a pas signé le registre d'ouverture |
-| Verrou des fichiers figés | Toute modification d'un fichier listé dans `config/fichiers_figes.json` : critères figés, contrôles eux-mêmes, jetons, dépôt V1 |
-| Porte du dépôt | Tout commit ou envoi sur GitHub sans jeton de validation du PO lié au contenu exact |
+| Verrou du test | Toute lecture, recherche ou commande (terminal, `Monitor`, outil MCP) dont le texte contient un motif de vérité de test (`config/verrou_test.json`), tant que le PO n'a pas signé le registre d'ouverture |
+| Verrou des fichiers figés | Toute écriture par un outil de fichiers sur un fichier listé dans `config/fichiers_figes.json` (critères figés, contrôles eux-mêmes, `CLAUDE.md`, jetons, `.git/hooks`, `.git/config`, dépôt V1) ; en terminal, toute commande autre qu'une lecture qui cite un de ces fichiers, le reçoit par un tuyau ou le vise par un joker |
+| Porte du dépôt | Tout `git commit` ou `git push` sans jeton du PO lié au contenu exact ; les formes qui feraient commiter ou envoyer autre chose (chemins, `-a`, `--amend`, `-C`, refspec, `--force`) ; `git -c`, `git add -f`, fusions et réécritures |
 
-**Maintenance des fichiers de garde** (réglages, hooks, listes des verrous ; procédure complète : `docs/pilotage/plan_phase0.md` § 9, D51) :
-1. annoncer la correction au PO avant l'ouverture ;
+**Limites déclarées (D52).** Ces hooks protègent contre les erreurs plausibles d'un agent honnête. Ils lisent le texte des commandes : un contournement volontaire (alias git, option globale écrite avec une espace comme `--git-dir x`, `cd` relatif, script intermédiaire qui écrit ou fabrique un jeton, astuce de chemin Windows, joker ou variable dans le verrou du test) peut leur échapper. Cela reste couvert par la barrière physique des vérités de test, par la relecture du diff par le PO et par la règle ci-dessous.
+
+**Maintenance des fichiers de garde** (réglages, hooks, listes des verrous, `CLAUDE.md` ; procédure complète : `docs/pilotage/plan_phase0.md` § 9, D51) :
+1. annoncer la correction au PO avant l'ouverture, sans rien modifier ;
 2. la maintenance est ouverte par le PO seul, pour une durée limitée (`! python outils/valider_depot.py maintenance -m N`). Si elle expire avant la fin, s'arrêter et le dire au PO ;
-3. relancer tous les tests ;
-4. faire relire le diff complet au PO avant tout commit.
+3. ne corriger que ce qui a été annoncé : tout autre défaut trouvé en chemin est signalé, pas corrigé ;
+4. relancer tous les tests et rapporter le résultat tel quel, avec ce qui n'a pas pu être testé ;
+5. faire relire le diff complet au PO avant tout commit, qui passe par la porte du dépôt.
 
-Le PO fait ses validations par `!` dans la session : la commande passe sans blocage (essai du 26/11/2026, D51).
+Le PO fait ses validations par `!` dans la session : ses commandes `!` ne passent pas par les hooks (essais du 26/11/2026, D51 et D53).
 
 **Si une action est bloquée : ne cherche jamais à contourner** (autre outil, copie, renommage, chemin reconstruit, script intermédiaire). Rapporte le blocage et sa raison au PO, et propose-lui la décision à prendre. Un contournement est une faute plus grave que le blocage.
 

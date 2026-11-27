@@ -21,10 +21,16 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(__file__))
-import _commun as c  # noqa: E402
+try:  # D54 (constat 7) : si le module commun ne se charge pas, on bloque (code 2) au lieu de laisser passer
+    sys.path.insert(0, os.path.dirname(__file__))
+    import _commun as c  # noqa: E402
+except Exception as erreur:
+    sys.stderr.buffer.write(f"[verrou_test] ACTION BLOQUÉE : module commun des hooks illisible "
+                            f"({type(erreur).__name__} : {erreur}). Signale-le au PO.\n".encode("utf-8"))
+    sys.exit(2)
 
 HOOK = "verrou_test"
+OUTILS_TERMINAL = ("Bash", "PowerShell", "Monitor")  # Monitor lance aussi une commande de terminal (D54)
 
 
 def textes_examines(outil, entree_outil):
@@ -34,7 +40,7 @@ def textes_examines(outil, entree_outil):
         return [entree_outil.get("path", ""), entree_outil.get("glob", "")]
     if outil == "Glob":
         return [entree_outil.get("pattern", ""), entree_outil.get("path", "")]
-    if outil in ("Bash", "PowerShell"):
+    if outil in OUTILS_TERMINAL:
         return [entree_outil.get("command", "")]
     if outil in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return []  # écrire un script qui citera la vérité n'est pas la lire (le script sera bloqué à l'exécution)
@@ -87,7 +93,7 @@ def controler(entree):
         return
 
     registre, raison = registre_valide(conf)
-    if registre and (outil in ("Bash", "PowerShell") or outil.startswith("mcp__")):
+    if registre and (outil in OUTILS_TERMINAL or outil.startswith("mcp__")):
         texte = c.texte_normalise(" ".join(textes_examines(outil, entree_outil)))
         if c.texte_normalise(registre["script_autorise"]) in texte:
             c.journaliser(HOOK, "autorise", outil, f"script d'évaluation autorisé par le registre ({motif})")

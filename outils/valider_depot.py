@@ -12,7 +12,8 @@ Usages :
 Un jeton est lié au contenu exact :
   - commit : empreinte de l'arbre de l'index (git write-tree). Si le contenu préparé change, le jeton ne vaut plus ;
   - push : SHA du commit HEAD.
-Il expire au bout de 30 minutes et ne sert qu'une fois (le hook le supprime après usage).
+Il expire au bout de 30 minutes et ne sert qu'une fois : le hook consommer_jeton.py le supprime une fois
+le commit ou l'envoi constaté ; un échec le laisse valable (D54).
 """
 import argparse
 import datetime
@@ -22,9 +23,10 @@ import subprocess
 import sys
 
 DEPOT_DU_SCRIPT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-RACINE = os.path.abspath(os.environ.get("V2_RACINE") or DEPOT_DU_SCRIPT)  # V2_RACINE : tests unitaires
 sys.path.insert(0, os.path.join(DEPOT_DU_SCRIPT, ".claude", "hooks"))
 import _commun as c  # noqa: E402
+
+RACINE = c.racine()  # V2_RACINE acceptée seulement pendant les tests (V2_TESTS=1), D54
 
 DUREE_JETON_MIN = 30
 DUREE_MAINTENANCE_MAX = 120

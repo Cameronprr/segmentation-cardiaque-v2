@@ -64,6 +64,12 @@ class EtatAuDemarrage(unittest.TestCase):
         self.racine.ecrire(".claude/etat/maintenance_po.json",
                            json.dumps({"type": "maintenance", "expire_utc": expire.isoformat()}))
         self.assertIn("!! Maintenance des contrôles : ACTIF", self.sortie(demarrage()))
+        # D54 (constat 18) : un jeton de validation actif est aussi affiché
+        self.racine.ecrire(".claude/etat/validation_po.json",
+                           json.dumps({"type": "commit", "expire_utc": expire.isoformat()}))
+        self.assertIn("Jeton de validation du dépôt : ACTIF (commit)", self.sortie(demarrage()))
+    # D54, constat 12 : le refus de V2_RACINE hors tests est vérifié dans le processus des tests
+    # (test_outils_communs.RacineDesTests), sans lancer de hook sur le vrai dépôt ni écrire dans son journal.
 
     def test_tableau_de_bord(self):
         self.assertIn("Tableau de bord : absent", self.sortie(demarrage()))

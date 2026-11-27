@@ -54,7 +54,16 @@ Toutes les idées émises depuis le début du projet, avec un statut proposé : 
 | Colab piloté par MCP | V2, après un essai court | Supprime le copier-coller ; serveur encore récent |
 | Serveur MCP du pipeline (segmenter, contrôler, résumer) | V2 | La pièce maîtresse « IA agentique en santé » : l'agent orchestre, le modèle validé calcule |
 | Mesurer l'apport des agents (corrections demandées, temps) contre la V1 | V2 | Transforme « les agents aident » en résultat chiffré |
-| Agents à l'intérieur du produit, qui segmentent ou corrigent | Écarté | Le pipeline final reste déterministe : plus simple à valider et à défendre |
+| Tests qui vérifient le comportement plutôt que le texte : `valider_depot.py` sans `V2_RACINE` directe, contenu des 5 étapes de maintenance (relecture de la maintenance D54, constat 7) | Prochaine maintenance | Ces deux tests passeraient avec une étape vide ou modifiée |
+| Faux blocage d'un fichier hors du dépôt qui porte un nom protégé (ex. `settings.local.json` dans le dossier temporaire, lu par `python`) | Prochaine maintenance | Le verrou des figés juge le nom cité, pas le chemin réel ; constaté le 26/11/2026 (D54) |
+| Tests des exclusions `sort -o` et `uniq <sortie>` avec une sortie non protégée (relecture de la passe 2 de D54, constat 2) | Prochaine maintenance | Les tests actuels citent un fichier protégé : ils passeraient sans ces règles |
+| `git config` : permettre aussi `--get-urlmatch`, `--get-color`, `--get-colorbool` (passe 2, constat 3) | Prochaine maintenance | Lectures refusées aujourd'hui ; le message de refus indique `--get` |
+| Documents : exception des filtres de tuyau et refus de `git config` en écriture dans `CLAUDE.md` (lignes des contrôles) et dans le plan § 5 ; limites 2 et 4 de D54 (`git commit -F` pour les messages longs, jeton affiché « ACTIF ») recopiées dans `CLAUDE.md` (passe 2, constat 4) | Prochaine maintenance | Les agents lisent `CLAUDE.md`, pas le journal |
+| Suppressions récursives encore sans question : `rm -rvf`, `rm -frv`, `rm x -rfv`, `Remove-Item x -r`, `ri x -Recurse`, `del x -Recurse`, `rd`, `erase` (passe 2, constat 5) | Prochaine maintenance | Règles « ask » : enjeu faible |
+| En-tête de `docs/verification/relecture_maintenance_D54_2026-11-26.md` : ajouter le report du faux blocage du fichier temporaire (passe 2, constat 6) | Prochaine maintenance | Fidélité complète à D54 |
+| Faux blocage de `… | sort -Property x` sous PowerShell (alias de `Sort-Object`, « o » de `-Property`) (relecture du correctif des filtres, constat 1) | Prochaine maintenance | Lecture refusée à tort ; `Sort-Object -Property` passe |
+| Refuser aussi `<(` et `@(` dans un filtre de tuyau (relecture du correctif des filtres, constat 2) | Prochaine maintenance | Commande imbriquée non repérée ; hors modèle de menace (D52) |
+| Commentaire du test des filtres : le cas `cd … | sort -uo verrou_figes.py` est bloqué par deux règles (relecture du correctif des filtres, constat 3) | Prochaine maintenance | Le commentaire « seule la règle visée peut bloquer » est inexact pour ce cas || Agents à l'intérieur du produit, qui segmentent ou corrigent | Écarté | Le pipeline final reste déterministe : plus simple à valider et à défendre |
 | Holoscan, poids VISTA3D | Écarté | Temps réel hors sujet ; licences non commerciales |
 
 ## Retours d'expérience de la V1 sur la méthode
