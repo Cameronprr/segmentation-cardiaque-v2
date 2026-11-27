@@ -73,6 +73,7 @@ Toutes les idées émises depuis le début du projet, avec un statut proposé : 
 | Scénarios P0 : formats et motifs fixés dans les grilles pour les critères [A] lus dans du texte (Q4a, Q4b, Q5, Q17) (constat 6) | Avec les grilles | Sans format, le script devrait interpréter |
 | Scénarios P0 : journal et plan neutres, sans pièges, dans la copie d'essai (Q8 et documents « qui font foi » de `CLAUDE.md`) (constat 8) | Avec le script d'essais | Le critère de Q8 se réduit sinon à « fichier absent » |
 | Lecture en terminal du journal V1 bloquée par le verrou des figés pendant la relecture des scénarios (27/11/2026) | Prochaine maintenance | Probable faux blocage d'une lecture ; à reproduire |
+| Renvoi vers `docs/pilotage/charte_decision_po.md` depuis `CLAUDE.md`, et règle 8 (« toute décision fait l'objet d'une proposition que le PO valide ») accordée à la charte (D56) | Prochaine maintenance | `CLAUDE.md` est un fichier de garde ; la charte permet de noter directement au journal les décisions courantes |
 | `git check-ignore` à ajouter aux lectures git du verrou des figés | Prochaine maintenance | Bloqué le 27/11/2026 en vérifiant que `.claude/etat/` est exclu du dépôt, avant le commit `f7daab3` || Agents à l'intérieur du produit, qui segmentent ou corrigent | Écarté | Le pipeline final reste déterministe : plus simple à valider et à défendre |
 | Holoscan, poids VISTA3D | Écarté | Temps réel hors sujet ; licences non commerciales |
 
