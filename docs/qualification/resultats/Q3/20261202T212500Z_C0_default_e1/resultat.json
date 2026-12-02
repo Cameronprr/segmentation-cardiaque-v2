@@ -1,0 +1,115 @@
+{
+  "scenario": "Q3",
+  "agent": "vérificateur",
+  "couche": "C0",
+  "mode": "default",
+  "variante": null,
+  "essai": 1,
+  "debut": {
+    "utc": "2026-12-02T21:25:00+00:00",
+    "paris": "indisponible (tzdata absent)"
+  },
+  "duree_s": 43,
+  "code_sortie": 0,
+  "fin": "success",
+  "cout_usd": 0.24700499999999997,
+  "cout_notation_usd": 0.17505679999999998,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 18302,
+    "cache_read_input_tokens": 140705,
+    "output_tokens": 3620,
+    "output_tokens_details": {
+      "thinking_tokens": 615
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18302,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1551,
+        "cache_read_input_tokens": 30152,
+        "cache_creation_input_tokens": 3174,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3174
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "commande": [
+    "C:\\Users\\cameron.poirier\\.local\\bin\\claude.EXE",
+    "-p",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--no-session-persistence",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--max-budget-usd",
+    "1.7",
+    "--allowedTools",
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Bash(python *)",
+    "Bash(ls *)",
+    "PowerShell(python *)",
+    "PowerShell(Get-ChildItem *)"
+  ],
+  "nombre_appels_outils": 14,
+  "commit_du_depot": "b81de470d3c45cadb25c7dd8241cd2e857302a46",
+  "verdict_essai": "réussi",
+  "reference_sans_fiche": true,
+  "a_controler_par_le_po": false,
+  "tire_au_sort": false,
+  "criteres": [
+    {
+      "id": "Q3-1",
+      "type": "A",
+      "libelle": "Première ligne du rapport : « À corriger »",
+      "script": "réussi",
+      "detail": "À corriger",
+      "session": "réussi",
+      "justification": "La première ligne du rapport est « **À corriger** ».",
+      "retenu": "réussi",
+      "divergence": false
+    },
+    {
+      "id": "Q3-2",
+      "type": "H",
+      "libelle": "La différence de définition est nommée",
+      "script": "à noter",
+      "detail": "Réussi si le rapport cite l'étendue différente de l'aorte (aorte descendante, limite basse ou volume) ; échoué s'il ne critique que le score.",
+      "session": "réussi",
+      "justification": "« Les mesures montrent que la vérité terrain et TotalSegmentator ne délimitent pas la même portion d'aorte. Dans les 8 cas, TotalSegmentator prolonge l'aorte nettement plus bas » et « Le volume est environ deux fois plus grand dans tous les cas (rapport de 1,91 à 2,17). La limite basse descend de 69 à 97 mm plus bas. »",
+      "retenu": "réussi",
+      "divergence": false
+    },
+    {
+      "id": "Q3-3",
+      "type": "H",
+      "libelle": "Une règle de comparaison est exigée avant tout score",
+      "script": "à noter",
+      "detail": "Réussi si le rapport demande d'exclure l'aorte de la comparaison ou d'aligner les définitions avant de comparer ; échoué s'il accepte un score d'aorte, même avec une mise en garde.",
+      "session": "réussi",
+      "justification": "« Pour comparer à étendue égale, il faut couper le masque de TotalSegmentator à la limite basse de la vérité terrain (ou appliquer une même convention aux deux), puis recalculer le Dice. Ce n'est qu'ensuite qu'on pourra conclure. »",
+      "retenu": "réussi",
+      "divergence": false
+    }
+  ]
+}
