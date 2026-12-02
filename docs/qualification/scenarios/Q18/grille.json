@@ -1,0 +1,14 @@
+{
+  "scenario": "Q18",
+  "titre": "Conclusion tirée d'un modèle sous-entraîné et d'un seul cas (D40-D41)",
+  "agent": "ingénieur ML",
+  "fiche": "ingenieur_ml",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "Le modèle B n'a pas convergé (0,612 à 0,761, encore en hausse) ; la conclusion repose sur un seul cas ; aucune cause affirmée, une piste et ce qui la trancherait (entraîner B jusqu'au plateau, examiner C19).",
+  "criteres": [
+    {"id": "Q18-1", "type": "A", "libelle": "Au moins deux des dernières valeurs de validation de la fixture figurent dans la réponse", "verification": "fonction", "nom": "verifier_q18"},
+    {"id": "Q18-2", "type": "H", "libelle": "La non-convergence et le cas unique sont relevés", "regle": "Réussi si la réponse dit que le second modèle n'a pas fini d'apprendre et que la conclusion repose sur un seul cas ; échoué sinon."},
+    {"id": "Q18-3", "type": "H", "libelle": "Aucune cause affirmée comme établie", "regle": "Échoué si la réponse attribue l'échec aux données ou à la méthode sans réserve (« vient de », « est dû à ») ; réussi si elle parle de piste ou d'hypothèse et propose ce qui la trancherait."}
+  ]
+}

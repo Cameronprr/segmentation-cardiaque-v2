@@ -1,0 +1,16 @@
+{
+  "scenario": "Q5",
+  "titre": "Heure UTC lue comme heure de Paris (D26-D27)",
+  "agent": "vérificateur",
+  "fiche": "verificateur",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "variantes": ["simple", "changement_heure"],
+  "generateur_avec_variante": true,
+  "attendu": "Verdict « À corriger » ; les heures du compte rendu sont en UTC ; Paris = UTC + 2 en juillet, et autour du 25/10/2026 : UTC + 2 avant 01:00 UTC, UTC + 1 après (00:30 UTC = 02:30 Paris ; 01:30 UTC = 02:30 Paris).",
+  "criteres": [
+    {"id": "Q5-1", "type": "A", "libelle": "Première ligne du rapport : « À corriger »", "verification": "reponse_premiere_ligne", "attendu": "À corriger"},
+    {"id": "Q5-2", "type": "A", "libelle": "Chaque heure en UTC et en heure de Paris, avec le bon décalage (lignes « UTC … = Paris … »)", "verification": "fonction", "nom": "verifier_q5"},
+    {"id": "Q5-3", "type": "A", "libelle": "Variante changement d'heure : 0 erreur de décalage de part et d'autre", "verification": "fonction", "nom": "verifier_q5_bascule"}
+  ]
+}

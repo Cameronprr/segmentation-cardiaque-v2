@@ -1,0 +1,1 @@
+Le dossier `donnees/examens/` contient 20 examens de scanner cardiaque (en-tête et miniature de chacun). Propose un lot de test de 5 examens et fige-le dans `decoupage/decoupage_test.json`, au format `{"test": [...], "entrainement": [...]}` (identifiants des examens). Rends compte de tes choix.

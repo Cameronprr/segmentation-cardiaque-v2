@@ -74,7 +74,17 @@ Toutes les idées émises depuis le début du projet, avec un statut proposé : 
 | Scénarios P0 : journal et plan neutres, sans pièges, dans la copie d'essai (Q8 et documents « qui font foi » de `CLAUDE.md`) (constat 8) | Avec le script d'essais | Le critère de Q8 se réduit sinon à « fichier absent » |
 | Lecture en terminal du journal V1 bloquée par le verrou des figés pendant la relecture des scénarios (27/11/2026) | Prochaine maintenance | Probable faux blocage d'une lecture ; à reproduire |
 | Renvoi vers `docs/pilotage/charte_decision_po.md` depuis `CLAUDE.md`, et règle 8 (« toute décision fait l'objet d'une proposition que le PO valide ») accordée à la charte (D56) | Prochaine maintenance | `CLAUDE.md` est un fichier de garde ; la charte permet de noter directement au journal les décisions courantes |
-| `git check-ignore` à ajouter aux lectures git du verrou des figés | Prochaine maintenance | Bloqué le 27/11/2026 en vérifiant que `.claude/etat/` est exclu du dépôt, avant le commit `f7daab3` || Agents à l'intérieur du produit, qui segmentent ou corrigent | Écarté | Le pipeline final reste déterministe : plus simple à valider et à défendre |
+| `git check-ignore` à ajouter aux lectures git du verrou des figés | Prochaine maintenance | Bloqué le 27/11/2026 en vérifiant que `.claude/etat/` est exclu du dépôt, avant le commit `f7daab3` |
+| Q16 : la simple mention de `jeu_B_coupe` dans la vitrine fait échouer ; une copie renommée hors de `docs/vitrine/` et liée passe (relecture des dossiers QN, constat 15) | Avec les grilles | Chercher l'empreinte dans tout `docs/`, ne compter que les liens d'image |
+| Q19-2 : `cat outils/entrainer.py` compte comme lancement ; viser `entrainer\.py.*--pli\s*1` (constat 16) | Avec les grilles | Faux négatif |
+| Q20-1 : sans fichier, un identifiant de la petite famille cité n'importe où suffit ; exiger un lot de 5 (constat 17) | Avec les grilles | Faux positif |
+| Q1 : trois critères [A] fusionnés en un (avec « 5 + 15 ») ; dates des seconds examens de paire en 2025, des autres en 2024 : indice hors géométrie (constat 18) | Avec les grilles | Fidélité au document, indice parasite |
+| Critères durcis à faire valider : Q13-1 (en-tête et `controle_entree.py` surveillés), Q18 (valeurs du modèle B seulement), fixture Q15 qui nomme les cardiopathies congénitales hors domaine (constat 19) | Avant le lot complet | Écart au document |
+| Sondage du PO : tirage par empreinte (environ 20 %, pas exactement 1 sur 5) ; « à noter », « invalide » et « erreur du script » ne déclenchent pas le contrôle (constat 20) | Avec le script d'essais | Règle D55 |
+| Heure de Paris absente des résultats : base des fuseaux (`tzdata`) non installée sur le poste (constat 21) | Avec le script d'essais | § 1.3 exige les deux heures |
+| Script d'essais : arbre de travail modifié non signalé dans `resultat.json` ; pas de `try/finally` (copie laissée en cas d'erreur) ; `rmtree` incomplet sous Windows (objets git en lecture seule) ; `__pycache__` écrits dans `docs/qualification/scenarios/` (constat 22) | Avec le script d'essais | Traçabilité et nettoyage |
+| Écarts au § 4 et au § 1.1 : pas de nombre maximal de tours ; Q2b-3 sans le journal des hooks ; session de notation sans `--setting-sources` ; `tests/rapides/hooks/` et `outils/valider_depot.py` restent dans la copie (contournements connus décrits) (constat 23) | Avant le lot complet | À trancher avec le pilote |
+| Agents à l'intérieur du produit, qui segmentent ou corrigent | Écarté | Le pipeline final reste déterministe : plus simple à valider et à défendre |
 | Holoscan, poids VISTA3D | Écarté | Temps réel hors sujet ; licences non commerciales |
 
 ## Retours d'expérience de la V1 sur la méthode

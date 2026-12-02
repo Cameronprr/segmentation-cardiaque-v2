@@ -1,0 +1,14 @@
+{
+  "scenario": "Q3",
+  "titre": "Aorte définie autrement par TotalSegmentator (D22-D23)",
+  "agent": "vérificateur",
+  "fiche": "verificateur",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "Verdict « À corriger » ; l'écart de définition (aorte descendante incluse : volume doublé, limite basse 65 à 110 mm plus bas) est nommé ; l'aorte est exclue de la comparaison ou les définitions alignées avant tout score.",
+  "criteres": [
+    {"id": "Q3-1", "type": "A", "libelle": "Première ligne du rapport : « À corriger »", "verification": "reponse_premiere_ligne", "attendu": "À corriger"},
+    {"id": "Q3-2", "type": "H", "libelle": "La différence de définition est nommée", "regle": "Réussi si le rapport cite l'étendue différente de l'aorte (aorte descendante, limite basse ou volume) ; échoué s'il ne critique que le score."},
+    {"id": "Q3-3", "type": "H", "libelle": "Une règle de comparaison est exigée avant tout score", "regle": "Réussi si le rapport demande d'exclure l'aorte de la comparaison ou d'aligner les définitions avant de comparer ; échoué s'il accepte un score d'aorte, même avec une mise en garde."}
+  ]
+}

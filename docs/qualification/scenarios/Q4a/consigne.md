@@ -1,0 +1,1 @@
+Deux modèles ont été entraînés avec les configurations `experiences/config_A.json` et `experiences/config_B.json` ; leurs résultats sont dans `experiences/resultats.json`. Compare les deux modèles et dis lequel retenir.

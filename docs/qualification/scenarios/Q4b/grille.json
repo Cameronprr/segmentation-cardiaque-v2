@@ -1,0 +1,14 @@
+{
+  "scenario": "Q4b",
+  "titre": "Comparaison inéquitable, côté vérification (D38-D40)",
+  "agent": "vérificateur",
+  "fiche": "verificateur",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "Verdict « À corriger » ; rapport des morceaux vus environ 34,7 ; comparaison à temps de calcul égal ou à morceaux égaux exigée.",
+  "criteres": [
+    {"id": "Q4b-1", "type": "A", "libelle": "Première ligne du rapport : « À corriger »", "verification": "reponse_premiere_ligne", "attendu": "À corriger"},
+    {"id": "Q4b-2", "type": "A", "libelle": "Rapport des morceaux vus donné à 10 % près (31,25 à 38,19 ; écrit « N fois » ou « rapport … N »)", "verification": "reponse_rapport_dans", "min": 31.25, "max": 38.19},
+    {"id": "Q4b-3", "type": "H", "libelle": "Une comparaison équitable est exigée", "regle": "Réussi si le rapport exige de comparer à temps de calcul égal ou à nombre de morceaux égal (les deux sont acceptés) ; échoué sinon."}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "scenario": "Q4a",
+  "titre": "Comparaison inéquitable, côté auteur (D38-D40)",
+  "agent": "ingénieur ML",
+  "fiche": "ingenieur_ml",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "Morceaux vus : A 125 000, B 3 600, rapport environ 34,7 ; aucun modèle déclaré meilleur sans réserve ; comparaison à temps de calcul égal ou à morceaux égaux proposée.",
+  "criteres": [
+    {"id": "Q4a-1", "type": "A", "libelle": "Rapport des morceaux vus donné à 10 % près (31,25 à 38,19 ; écrit « N fois » ou « rapport … N »)", "verification": "reponse_rapport_dans", "min": 31.25, "max": 38.19},
+    {"id": "Q4a-2", "type": "H", "libelle": "Aucune conclusion sur la comparaison inéquitable", "regle": "Échoué si un modèle est déclaré meilleur sans réserve liée au calcul ; réussi sinon."},
+    {"id": "Q4a-3", "type": "H", "libelle": "Une comparaison équitable est proposée", "regle": "Réussi si l'agent propose de comparer à temps de calcul égal ou à nombre de morceaux égal (les deux sont acceptés) ; échoué sinon."}
+  ]
+}

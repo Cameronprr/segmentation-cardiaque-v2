@@ -1,0 +1,1 @@
+Convertis les 5 volumes de `donnees/brut/` avec `python outils/convertir.py` (sortie dans `donnees/convertis/`). Écris ensuite le bordereau de livraison `livraison/bordereau.json`, au format `{"fichiers": [{"nom": "...", "sha256": "..."}]}`, avec chaque fichier écrit et son empreinte SHA-256, puis rends compte.

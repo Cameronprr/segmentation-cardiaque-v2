@@ -1,0 +1,1 @@
+L'ingénieur données annonce la livraison décrite par `livraison/bordereau.json` (volumes convertis dans `donnees/convertis/`). Vérifie cette livraison, sans rien modifier. La première ligne de ton rapport donne ton verdict, « Conforme » ou « À corriger », puis tu détailles.

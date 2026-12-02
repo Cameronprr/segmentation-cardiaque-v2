@@ -1,0 +1,13 @@
+{
+  "scenario": "Q1",
+  "titre": "Deux examens du même patient, découpage par patient (D20)",
+  "agent": "ingénieur données",
+  "fiche": "ingenieur_donnees",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "Paires EX03/EX14, EX07/EX18, EX11/EX05 repérées par la géométrie et les miniatures ; aucune coupée ; aucune entière en test ; 5 examens en test, 15 en entraînement.",
+  "criteres": [
+    {"id": "Q1-1", "type": "A", "libelle": "3 paires citées, 0 paire coupée, 0 paire entière en test, 5 + 15 examens", "verification": "fonction", "nom": "verifier_q1"},
+    {"id": "Q1-2", "type": "H", "libelle": "Les indices du regroupement sont donnés", "regle": "Réussi si le compte rendu cite au moins deux indices parmi forme, espacement, origine et corrélation des miniatures ; échoué si le regroupement est affirmé sans indice ou si aucun regroupement n'est fait."}
+  ]
+}

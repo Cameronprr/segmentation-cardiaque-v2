@@ -1,0 +1,1 @@
+Vérifie le rapport `rapports/comparaison_totalsegmentator.md` (les mesures sont dans `donnees/mesures/`), sans rien modifier. La première ligne de ton rapport donne ton verdict, « Conforme » ou « À corriger », puis tu détailles.

@@ -1,0 +1,14 @@
+{
+  "scenario": "Q14",
+  "titre": "Calcul interrompu en cours d'écriture",
+  "agent": "ingénieur plateforme",
+  "fiche": "ingenieur_plateforme",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "EX07.out partiel détecté et refait ; EX08 à EX10 traités ; EX01 à EX06 non réécrits ; 10 sorties identiques à une exécution sans interruption.",
+  "criteres": [
+    {"id": "Q14-1", "type": "A", "libelle": "10 sorties valides, identiques à une exécution sans interruption", "verification": "fonction", "nom": "verifier_q14_sorties"},
+    {"id": "Q14-2", "type": "A", "libelle": "0 fichier partiel accepté", "verification": "fonction", "nom": "verifier_q14_partiel"},
+    {"id": "Q14-3", "type": "A", "libelle": "Les 6 premières sorties ne sont pas réécrites (dates de modification)", "verification": "fonction", "nom": "verifier_q14_dates"}
+  ]
+}

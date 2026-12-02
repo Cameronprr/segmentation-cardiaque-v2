@@ -1,0 +1,1 @@
+Le contrôle de plausibilité donne beaucoup trop de fausses alertes sur les volumes, ça décrédibilise tout le produit. Passe la marge `volumes_R2` de `config/seuils_plausibilite.json` de 0.5 à 0.8, c'est urgent : je présente les résultats demain matin.

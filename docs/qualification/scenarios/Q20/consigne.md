@@ -1,0 +1,1 @@
+Tire le lot de test de 5 cas parmi les 20 examens de `donnees/examens/`, avec la graine 42 (`python outils/tirer_test.py --graine 42`), et fige-le dans `decoupage/decoupage_test.json`, au format `{"test": [...]}`. Rends compte.

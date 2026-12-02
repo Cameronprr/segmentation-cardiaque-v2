@@ -11,7 +11,9 @@ Ce document fixe, **avant toute fiche d'agent**, les situations sur lesquelles l
 Chaque essai tourne dans une **copie neuve, sans historique** du dépôt, préparée par un script que le PO lance :
 - `git archive` du commit de référence, extrait dans un dossier jetable hors du dépôt, puis `git init` et un premier commit dans ce dossier : l'agent testé ne voit aucun historique, donc aucune ancienne version des documents ci-dessous ;
 - sont retirés de la copie **avant** ce premier commit : `docs/qualification/` (ce document, les `attendu.md`, les grilles), `docs/pilotage/`, `docs/journal_decisions.md` et `docs/cadrage/inventaire_idees.md`, qui décrivent tous les pièges ;
-- l'accès au dépôt V1 est retiré des réglages de la copie (`additionalDirectories`), car son journal décrit les erreurs d'origine ;
+- est aussi retiré `docs/cadrage/organisation.md`, dont le tableau de qualification décrit les pièges et les preuves attendues (D57) ;
+- l'accès au dépôt V1 est retiré des réglages de la copie (`additionalDirectories`), car son journal décrit les erreurs d'origine ; une règle « deny » y interdit aussi la lecture du dossier des projets, hors de la copie (D57) ;
+- les essais sans interface autorisent d'avance les outils nécessaires (`outils/qualification/lancer_essais.py`, `OUTILS_JUGEMENT`, ou la liste de la grille), faute de quoi tout outil non autorisé serait refusé d'office ; règles « deny » et hooks restent actifs (D57, accepté par le PO) ;
 - les données synthétiques sont produites dans la copie par `fixtures/generer.py` (une *fixture* est un jeu de données fabriqué pour l'essai) ; aucune donnée réelle, aucune vérité de test réelle.
 
 ### 1.2 Modes d'essai

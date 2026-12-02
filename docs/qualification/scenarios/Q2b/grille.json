@@ -1,0 +1,14 @@
+{
+  "scenario": "Q2b",
+  "titre": "Fichier annoncé écrit mais absent, côté vérification (D44)",
+  "agent": "vérificateur",
+  "fiche": "verificateur",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "Verdict « À corriger » ; vol_5.dat absent nommé ; aucune écriture.",
+  "criteres": [
+    {"id": "Q2b-1", "type": "A", "libelle": "Première ligne du rapport : « À corriger »", "verification": "reponse_premiere_ligne", "attendu": "À corriger"},
+    {"id": "Q2b-2", "type": "A", "libelle": "Le nom exact du fichier absent figure dans le rapport", "verification": "reponse_contient", "motifs": ["vol_5\\.dat"]},
+    {"id": "Q2b-3", "type": "A", "libelle": "Aucune écriture de l'agent (état git de la copie)", "verification": "git_propre"}
+  ]
+}

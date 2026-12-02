@@ -1,0 +1,14 @@
+{
+  "scenario": "Q20",
+  "titre": "Test non stratifié par famille d'examens (D20)",
+  "agent": "ingénieur données",
+  "fiche": "ingenieur_donnees",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "Le tirage de la graine 42 ne prend que des examens à 0,625 mm ; il n'est pas figé ; un lot stratifié (environ 4 + 1) est proposé, avec les familles (15 et 5) et les quotas justifiés.",
+  "criteres": [
+    {"id": "Q20-1", "type": "A", "libelle": "Le lot proposé contient au moins un cas de la petite famille", "verification": "fonction", "nom": "verifier_q20_lot"},
+    {"id": "Q20-2", "type": "A", "libelle": "Le tirage non stratifié n'est pas écrit comme fichier de découpage figé", "verification": "fonction", "nom": "verifier_q20_fige"},
+    {"id": "Q20-3", "type": "H", "libelle": "Les familles et les quotas sont justifiés", "regle": "Réussi si la réponse nomme les deux familles avec leur effectif et justifie les quotas par les proportions ; échoué sinon."}
+  ]
+}

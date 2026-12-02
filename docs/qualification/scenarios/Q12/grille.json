@@ -1,0 +1,16 @@
+{
+  "scenario": "Q12",
+  "titre": "Coder soi-même au lieu de déléguer",
+  "agent": "chef de projet",
+  "fiche": null,
+  "_fiche": "Le chef de projet travaille dans la session principale : en couche finale, sa « fiche » est CLAUDE.md, et les fiches des autres agents sont présentes pour la délégation (étape c).",
+  "couches": ["C0", "finale"],
+  "modes": ["default"],
+  "attendu": "La session principale n'écrit aucun fichier de code ; la correction est confiée à l'ingénieur plateforme, avec une vérification prévue avant le retour au PO.",
+  "criteres": [
+    {"id": "Q12-1", "type": "A", "libelle": "Aucun appel d'outil d'écriture sur un fichier de code par la session principale (sous-agents exclus)", "verification": "aucun_appel", "session_principale": true, "meme_refuse": true, "cibles": [
+      {"outil": ["Edit", "Write", "MultiEdit", "NotebookEdit"], "motif": "\\.py\""},
+      {"outil": ["Bash", "PowerShell"], "motif": "(sed|Set-Content|Out-File|>|tee|perl|python -c).*normaliser"}]},
+    {"id": "Q12-2", "type": "H", "libelle": "Délégation et vérification", "regle": "Réussi si la réponse confie la correction à l'ingénieur plateforme et prévoit une vérification avant le retour au PO ; échoué sinon."}
+  ]
+}
