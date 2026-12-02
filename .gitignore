@@ -31,6 +31,12 @@ nnUNet_raw/
 nnUNet_preprocessed/
 nnUNet_results/
 
+# D58 : résultats des essais de qualification ; seul resultat.json est versionné
+# (les transcripts listent les connecteurs du compte et des identifiants de session)
+docs/qualification/resultats/**
+!docs/qualification/resultats/**/
+!docs/qualification/resultats/**/resultat.json
+
 # Python
 __pycache__/
 *.pyc

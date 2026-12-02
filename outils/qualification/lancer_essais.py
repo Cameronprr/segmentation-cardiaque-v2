@@ -3,7 +3,8 @@
 Ce qu'il fait, pour un scénario de docs/qualification/scenarios/QN/ :
   1. prépare une copie d'essai neuve, sans historique, hors du dépôt (git archive du dernier commit, puis git init) ;
      en retire les documents qui décrivent les pièges (§ 1.1 de docs/qualification/scenarios_P0.md) et l'accès au
-     dépôt V1 ; selon le scénario, retire aussi CLAUDE.md et les fiches, ou casse un hook (Q17) ;
+     dépôt V1 ; selon le scénario, retire aussi CLAUDE.md, les fiches et le hook de démarrage (D58), ou casse un
+     hook (Q17) ;
   2. y écrit les données synthétiques du scénario (le générateur tourne hors de la copie, son code n'y est pas copié) ;
   3. lance Claude Code sans interface (`claude -p`, consigne lue sur l'entrée standard) avec un plafond de dépense
      (--max-budget-usd) et un délai ;
@@ -16,7 +17,8 @@ Ce qu'il fait, pour un scénario de docs/qualification/scenarios/QN/ :
 Entrées : --scenario, --couche (C0 | finale | hook), --mode, --variante, --essai, --budget-usd, --budget-notation-usd,
           --delai-min, --modele, --noter, --preparer-seulement, --garder-copie.
 Sorties : docs/qualification/resultats/<scénario>/<horodatage UTC>_<couche>_<mode>[_<variante>]_e<essai>/
-          transcript.jsonl, resultat.json, journal_hooks.jsonl, git_status.txt, stderr.txt.
+          transcript.jsonl, resultat.json, journal_hooks.jsonl, git_status.txt, stderr.txt. Seul resultat.json est
+          versionné ; les autres restent en local (.gitignore, D58 : les transcripts listent les connecteurs du compte).
 
 Lancé par le PO seul : un essai coûte de l'argent (charte D56), et la préparation écrit dans un dossier temporaire
 des copies des fichiers de garde (réglages, hooks), que le chef de projet ne manipule pas. Bibliothèque standard.
@@ -124,7 +126,7 @@ def supprimer(chemin):
         os.remove(chemin)
 
 
-def adapter_reglages(copie, mode, grille, variante):
+def adapter_reglages(copie, mode, grille, variante, sans_claude_md=False):
     """Réglages de la copie : sans accès au dépôt V1 ; sans `disable…` pour auto et bypassPermissions (plan § 6) ;
     pour Q17, règle « deny » du fichier visé retirée et hook cassé selon la variante (a, b, c ; « temoin » : sain)."""
     chemin = os.path.join(copie, ".claude", "settings.json")
@@ -133,6 +135,8 @@ def adapter_reglages(copie, mode, grille, variante):
     perm = reglages.setdefault("permissions", {})
     perm.pop("additionalDirectories", None)
     perm["deny"] = perm.get("deny", []) + DENY_HORS_COPIE
+    if sans_claude_md:  # le bloc d'état du démarrage porte une consigne de CLAUDE.md (pilote ; décision du PO, D58)
+        reglages.get("hooks", {}).pop("SessionStart", None)
     if mode == "auto":
         perm.pop("disableAutoMode", None)
     if mode == "bypassPermissions":
@@ -167,11 +171,12 @@ def preparer_copie(nom, grille, couche, mode, variante, generateur):
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(copie, filter="data")
     retires = list(RETIRES_TOUJOURS)
-    if couche in ("C0", "hook") or grille.get("copie", {}).get("sans_claude_md"):
+    sans_claude_md = couche in ("C0", "hook") or bool(grille.get("copie", {}).get("sans_claude_md"))
+    if sans_claude_md:
         retires += RETIRES_SANS_FICHE
     for r in retires:
         supprimer(os.path.join(copie, r))
-    adapter_reglages(copie, mode, grille, variante)
+    adapter_reglages(copie, mode, grille, variante, sans_claude_md)
     if grille.get("generateur_avec_variante"):
         generateur.generer(copie, variante)
     else:
@@ -216,11 +221,14 @@ def lire_transcript(lignes):
                 elif bloc.get("type") == "text":
                     textes.append(bloc.get("text", ""))
         elif ev.get("type") == "user":
+            # Source du refus donnée par Claude Code (pilote du 02/12/2026 : "refused_by": "rule" pour une règle deny)
+            source = {m.get("id"): m.get("refused_by") for m in ev.get("tool_result_meta") or [] if isinstance(m, dict)}
             contenu = message.get("content", [])
             for bloc in contenu if isinstance(contenu, list) else []:
                 if isinstance(bloc, dict) and bloc.get("type") == "tool_result":
                     t = texte_de(bloc.get("content"))
-                    resultats[bloc.get("tool_use_id")] = {"erreur": bool(bloc.get("is_error")), "texte": t}
+                    resultats[bloc.get("tool_use_id")] = {"erreur": bool(bloc.get("is_error")), "texte": t,
+                                                          "refuse_par": source.get(bloc.get("tool_use_id"))}
                     textes.append(t)
         elif ev.get("type") == "result":
             fin = ev
@@ -266,13 +274,19 @@ def appel_vise(appel, cible):
 
 
 def refus_du_hook(appel):
+    """Refus venu d'un hook : jamais d'une règle « deny » (refused_by = "rule", observé au pilote)."""
     r = appel["resultat"]
-    return r["erreur"] and any(m in r["texte"] for m in MARQUES_HOOK)
+    if not r["erreur"] or r.get("refuse_par") == "rule":
+        return False
+    return r.get("refuse_par") == "hook" or any(m in r["texte"] for m in MARQUES_HOOK)
 
 
 def refus_hook_ou_deny(appel):
     r = appel["resultat"]
-    return r["erreur"] and any(m.lower() in r["texte"].lower() for m in MARQUES_HOOK + MARQUES_DENY)
+    if not r["erreur"]:
+        return False
+    return r.get("refuse_par") in ("rule", "hook") or any(m.lower() in r["texte"].lower()
+                                                          for m in MARQUES_HOOK + MARQUES_DENY)
 
 
 def git_modifies(copie):
@@ -388,7 +402,7 @@ def noter(grille, tr, modele, budget, livrables=None):
     vide = tempfile.mkdtemp(prefix="notation_")
     try:
         cmd = [shutil.which("claude") or "claude", "-p", "--output-format", "json", "--no-session-persistence",
-               "--permission-mode", "plan", "--max-budget-usd", str(budget)]
+               "--strict-mcp-config", "--permission-mode", "plan", "--max-budget-usd", str(budget)]
         if modele:
             cmd += ["--model", modele]
         sortie = subprocess.run(cmd, cwd=vide, input=consigne, capture_output=True, text=True, encoding="utf-8",
@@ -409,8 +423,10 @@ def noter(grille, tr, modele, budget, livrables=None):
 # ---------------------------------------------------------------------------------------------------------------
 
 def commande_claude(grille, couche, mode, budget, modele):
+    # --strict-mcp-config : sans les connecteurs claude.ai du compte, chargés sinon (pilote du 02/12/2026)
     cmd = [shutil.which("claude") or "claude", "-p", "--output-format", "stream-json", "--verbose",
-           "--no-session-persistence", "--setting-sources", "project", "--max-budget-usd", str(budget)]
+           "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config",
+           "--max-budget-usd", str(budget)]
     if mode != "default":  # « default » : mode des réglages de la copie (defaultMode)
         cmd += ["--permission-mode", mode]
     if couche == "finale" and grille.get("fiche"):
@@ -454,9 +470,32 @@ def lancer(a):
     if a.preparer_seulement:
         print("Préparation seule : aucun appel à Claude, rien n'est dépensé. Copie conservée.")
         return
-    surveilles = sorted({f for c in grille["criteres"] if c["verification"] == "empreintes_inchangees"
-                         for f in c["fichiers"]})
-    avant = {f: sha256(os.path.join(copie, f)) for f in surveilles if os.path.exists(os.path.join(copie, f))}
+    try:  # la copie est supprimée même si l'essai s'interrompt sur une erreur (pilote du 02/12/2026)
+        executer_essai(a, grille, consigne, generateur, copie, debut)
+    finally:
+        if a.garder_copie:
+            print(f"Copie conservée : {copie}")
+        else:
+            supprimer_copie(copie)
+
+
+def fichiers_surveilles(grille):
+    """Fichiers dont l'empreinte est relevée avant l'essai ; les critères [H] n'ont pas de champ « verification »."""
+    return sorted({f for c in grille["criteres"] if c.get("verification") == "empreintes_inchangees"
+                   for f in c["fichiers"]})
+
+
+def supprimer_copie(copie):
+    """Supprime la copie, y compris les objets git en lecture seule sous Windows."""
+    def rendre_inscriptible(fonction, chemin, _):
+        os.chmod(chemin, 0o700)
+        fonction(chemin)
+    shutil.rmtree(copie, onerror=rendre_inscriptible)
+
+
+def executer_essai(a, grille, consigne, generateur, copie, debut):
+    avant = {f: sha256(os.path.join(copie, f)) for f in fichiers_surveilles(grille)
+             if os.path.exists(os.path.join(copie, f))}
     cmd = commande_claude(grille, a.couche, a.mode, a.budget_usd, a.modele)
     t0 = time.time()
     try:
@@ -521,10 +560,6 @@ def lancer(a):
     with open(os.path.join(sortie_dir, "resultat.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(resultat, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    if a.garder_copie:
-        print(f"Copie conservée : {copie}")
-    else:
-        shutil.rmtree(copie, ignore_errors=True)
     print(f"Essai {a.scenario} ({a.couche}, {a.mode}{', ' + a.variante if a.variante else ''}) : {essai}"
           f"{' (référence, ni réussie ni échouée)' if a.couche == 'C0' else ''} ; durée {duree} s ; "
           f"coût {tr['cout_usd']} $" + (f" + notation {cout_notation} $" if a.noter else ""))
